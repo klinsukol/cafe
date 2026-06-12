@@ -1,0 +1,12 @@
+# Backend
+.venv/
+__pycache__/
+*.pyc
+.env
+backend/.env
+
+# Node
+node_modules/
+
+# Mac
+.DS_Store

@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibeCafe - Natural Vibes & Good Coffee</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js for Dashboard -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Phosphor Icons for elegant UI icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        coffee: {
+                            900: '#3E2723', // Deep Espresso
+                            800: '#4E342E', // Dark Roast
+                            600: '#6D4C41', // Mocha
+                            400: '#8D6E63', // Latte
+                            200: '#D7CCC8', // Light Froth
+                        },
+                        cream: {
+                            100: '#F5F0E6', // Warm Cream
+                            50: '#FDFBF7',  // Off White Background
+                        },
+                        sage: {
+                            700: '#4A533E', // Dark Olive
+                            600: '#6B705C', // Natural Green
+                            500: '#8A9A5B', // Light Sage
+                            100: '#E9EDDF', // Very Light Sage
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Kanit', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar for a premium feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FDFBF7; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D7CCC8; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8D6E63; 
+        }
+
+        /* Smooth tab transition */
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hide elements utility */
+        .hidden-view {
+            display: none !important;
+        }
+        
+        body {
+            background-color: #FDFBF7;
+            color: #3E2723;
+            -webkit-font-smoothing: antialiased;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans">
+
+    <nav class="sticky top-0 z-50 bg-cream-50/90 backdrop-blur-md border-b border-coffee-200/50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer" onclick="switchTab('landing')">
+                    <i class="ph ph-coffee text-4xl text-coffee-800"></i>
+                    <span class="font-serif text-2xl font-bold text-coffee-900 tracking-wide">VibeCafe<span class="text-sage-600">.</span></span>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-8">
+                    <button onclick="switchTab('landing')" id="tab-landing" class="nav-btn text-coffee-600 hover:text-sage-600 font-medium transition-colors px-3 py-2 border-b-2 border-transparent">หน้าหลัก</button>
+                    <button onclick="switchTab('order')" id="tab-order" class="nav-btn text-coffee-600 hover:text-sage-600 font-medium transition-colors px-3 py-2 border-b-2 border-transparent">สั่งเครื่องดื่ม</button>
+                    <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-btn text-coffee-600 hover:text-sage-600 font-medium transition-colors px-3 py-2 border-b-2 border-transparent">แดชบอร์ด</button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-coffee-800 hover:text-sage-600 focus:outline-none">
+                        <i class="ph ph-list text-3xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-cream-100 border-b border-coffee-200">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 flex flex-col">
+                <button onclick="switchTab('landing'); toggleMobileMenu();" class="text-left px-3 py-2 rounded-md text-base font-medium text-coffee-800 hover:bg-cream-50 hover:text-sage-600">หน้าหลัก</button>
+                <button onclick="switchTab('order'); toggleMobileMenu();" class="text-left px-3 py-2 rounded-md text-base font-medium text-coffee-800 hover:bg-cream-50 hover:text-sage-600">สั่งเครื่องดื่ม</button>
+                <button onclick="switchTab('dashboard'); toggleMobileMenu();" class="text-left px-3 py-2 rounded-md text-base font-medium text-coffee-800 hover:bg-cream-50 hover:text-sage-600">แดชบอร์ด</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Custom Modal instead of Alert -->
+    <div id="custom-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-coffee-900/40 backdrop-blur-sm transition-opacity">
+        <div class="bg-cream-50 rounded-2xl shadow-xl max-w-sm w-full mx-4 p-6 transform scale-95 transition-transform duration-300" id="modal-content">
+            <div class="text-center">
+                <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-sage-100 mb-4">
+                    <i id="modal-icon" class="ph ph-check-circle text-4xl text-sage-600"></i>
+                </div>
+                <h3 id="modal-title" class="text-xl font-serif font-bold text-coffee-900 mb-2">สำเร็จ!</h3>
+                <p id="modal-message" class="text-coffee-600 mb-6">ดำเนินการเรียบร้อยแล้ว</p>
+                <button onclick="closeModal()" class="w-full bg-coffee-800 text-white rounded-xl py-3 font-medium hover:bg-coffee-900 transition-colors shadow-md">
+                    ตกลง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex flex-col">
+        
+        <!-- ================= VIEW 1: LANDING PAGE ================= -->
+        <div id="view-landing" class="view-section flex-grow fade-in">
+            <!-- Hero Section -->
+            <section class="relative bg-cream-100 overflow-hidden">
+                <div class="absolute inset-0 z-0 opacity-40">
+                    <img src="https://placehold.co/1920x800/E9EDDF/6B705C?text=Coffee+Farm+Vibes" alt="Background Texture" class="w-full h-full object-cover mix-blend-multiply">
+                </div>
+                <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32 flex flex-col md:flex-row items-center gap-12">
+                    <div class="w-full md:w-1/2 text-center md:text-left">
+                        <span class="text-sage-600 font-semibold tracking-wider uppercase text-sm mb-4 block">100% Organic Arabica</span>
+                        <h1 class="font-serif text-5xl md:text-6xl font-bold text-coffee-900 leading-tight mb-6">
+                            สัมผัสธรรมชาติ<br>ในทุกแก้วที่ <span class="text-coffee-600 italic">VibeCafe</span>
+                        </h1>
+                        <p class="text-lg text-coffee-600 mb-8 max-w-lg mx-auto md:mx-0">
+                            หลีกหนีความวุ่นวาย มาพักผ่อนในบรรยากาศร่มรื่น พร้อมดื่มด่ำกับกาแฟออร์แกนิกคั่วสดใหม่ที่คัดสรรมาอย่างดีเพื่อคุณ
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                            <button onclick="switchTab('order')" class="bg-coffee-800 hover:bg-coffee-900 text-white px-8 py-4 rounded-full font-medium shadow-lg shadow-coffee-800/30 transition-all transform hover:-translate-y-1 flex items-center justify-center gap-2">
+                                <i class="ph ph-shopping-bag text-xl"></i> สั่งเลยตอนนี้
+                            </button>
+                            <button class="bg-white border border-coffee-200 hover:border-coffee-400 text-coffee-800 px-8 py-4 rounded-full font-medium shadow-sm transition-all flex items-center justify-center gap-2">
+                                <i class="ph ph-map-pin text-xl"></i> ดูที่ตั้งร้าน
+                            </button>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/2">
+                        <div class="relative rounded-t-full rounded-b-3xl overflow-hidden border-8 border-white shadow-2xl">
+                            <img src="https://placehold.co/600x800/8D6E63/FDFBF7?text=Artisan+Coffee" alt="Latte Art" class="w-full h-auto object-cover transform hover:scale-105 transition-transform duration-700">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Features Section -->
+            <section class="py-20 bg-cream-50">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-16">
+                        <h2 class="font-serif text-3xl md:text-4xl font-bold text-coffee-900 mb-4">ทำไมต้อง VibeCafe?</h2>
+                        <div class="w-24 h-1 bg-sage-500 mx-auto rounded-full"></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                        <div class="bg-white p-8 rounded-3xl shadow-sm border border-cream-100 text-center hover:shadow-md transition-shadow">
+                            <div class="w-16 h-16 mx-auto bg-sage-100 text-sage-600 rounded-2xl flex items-center justify-center mb-6 transform -rotate-6">
+                                <i class="ph ph-plant text-3xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-coffee-900 mb-3">วัตถุดิบธรรมชาติ</h3>
+                            <p class="text-coffee-600">เมล็ดกาแฟและชาของเรามาจากไร่ออร์แกนิก ปลอดสารพิษ 100%</p>
+                        </div>
+                        <div class="bg-white p-8 rounded-3xl shadow-sm border border-cream-100 text-center hover:shadow-md transition-shadow">
+                            <div class="w-16 h-16 mx-auto bg-coffee-200 text-coffee-800 rounded-2xl flex items-center justify-center mb-6 transform rotate-3">
+                                <i class="ph ph-coffee-bean text-3xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-coffee-900 mb-3">คั่วสดใหม่ทุกวัน</h3>
+                            <p class="text-coffee-600">เรามีโรงคั่วขนาดเล็กในร้าน เพื่อดึงกลิ่นและรสชาติที่ดีที่สุดออกมา</p>
+                        </div>
+                        <div class="bg-white p-8 rounded-3xl shadow-sm border border-cream-100 text-center hover:shadow-md transition-shadow">
+                            <div class="w-16 h-16 mx-auto bg-sage-100 text-sage-600 rounded-2xl flex items-center justify-center mb-6 transform -rotate-3">
+                                <i class="ph ph-armchair text-3xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-coffee-900 mb-3">บรรยากาศผ่อนคลาย</h3>
+                            <p class="text-coffee-600">ตกแต่งด้วยไม้และต้นไม้จริง ให้คุณได้พักผ่อนอย่างเต็มที่</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ================= VIEW 2: ORDER PAGE ================= -->
+        <div id="view-order" class="view-section hidden-view flex-grow bg-cream-50 fade-in py-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col lg:flex-row gap-8">
+                    
+                    <!-- Left Column: Menu Items -->
+                    <div class="w-full lg:w-2/3">
+                        <div class="flex justify-between items-end mb-6">
+                            <div>
+                                <h2 class="font-serif text-3xl font-bold text-coffee-900">เมนูของเรา</h2>
+                                <p class="text-coffee-600 mt-1">เลือกเครื่องดื่มและขนมที่คุณชื่นชอบ</p>
+                            </div>
+                            <!-- Category Filter (Mock) -->
+                            <div class="hidden sm:flex gap-2">
+                                <button class="px-4 py-2 bg-coffee-800 text-white rounded-full text-sm font-medium">ทั้งหมด</button>
+                                <button class="px-4 py-2 bg-white text-coffee-600 border border-coffee-200 rounded-full text-sm font-medium hover:bg-cream-100">กาแฟ</button>
+                                <button class="px-4 py-2 bg-white text-coffee-600 border border-coffee-200 rounded-full text-sm font-medium hover:bg-cream-100">ชา & อื่นๆ</button>
+                            </div>
+                        </div>
+
+                        <!-- Menu Grid -->
+                        <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <!-- Menu items will be injected here via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Cart -->
+                    <div class="w-full lg:w-1/3">
+                        <div class="bg-white rounded-3xl shadow-sm border border-coffee-200/60 p-6 sticky top-24">
+                            <div class="flex items-center justify-between mb-6 pb-4 border-b border-cream-100">
+                                <h3 class="font-serif text-2xl font-bold text-coffee-900 flex items-center gap-2">
+                                    <i class="ph ph-shopping-cart-simple text-coffee-600"></i> ตะกร้าสินค้า
+                                </h3>
+                                <span id="cart-count-badge" class="bg-sage-600 text-white text-xs font-bold px-2 py-1 rounded-full">0</span>
+                            </div>
+
+                            <!-- Cart Items -->
+                            <div id="cart-items" class="min-h-[200px] max-h-[400px] overflow-y-auto pr-2 mb-6 space-y-4">
+                                <!-- Empty Cart State -->
+                                <div id="empty-cart-msg" class="h-full flex flex-col items-center justify-center text-coffee-400 py-10">
+                                    <i class="ph ph-basket text-5xl mb-2 opacity-50"></i>
+                                    <p>ยังไม่มีสินค้าในตะกร้า</p>
+                                </div>
+                                <!-- Cart items injected here -->
+                            </div>
+
+                            <!-- Cart Summary -->
+                            <div class="bg-cream-100 rounded-2xl p-4 mb-6">
+                                <div class="flex justify-between text-coffee-600 mb-2">
+                                    <span>ยอดรวม</span>
+                                    <span id="cart-subtotal">0 ฿</span>
+                                </div>
+                                <div class="flex justify-between text-coffee-600 mb-2">
+                                    <span>ภาษี (7%)</span>
+                                    <span id="cart-tax">0 ฿</span>
+                                </div>
+                                <div class="border-t border-coffee-200/50 mt-3 pt-3 flex justify-between items-center">
+                                    <span class="font-bold text-coffee-900">ยอดสุทธิ</span>
+                                    <span id="cart-total" class="font-bold text-2xl text-coffee-900">0 ฿</span>
+                                </div>
+                            </div>
+
+                            <!-- Checkout Button -->
+                            <button onclick="checkout()" id="checkout-btn" class="w-full bg-coffee-800 hover:bg-coffee-900 text-white py-4 rounded-xl font-bold text-lg shadow-md transition-colors flex justify-center items-center gap-2 opacity-50 cursor-not-allowed" disabled>
+                                ชำระเงิน <i class="ph ph-arrow-right font-bold"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= VIEW 3: DASHBOARD PAGE ================= -->
+        <div id="view-dashboard" class="view-section hidden-view flex-grow bg-cream-100 fade-in py-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <div class="flex flex-col md:flex-row justify-between items-end mb-8">
+                    <div>
+                        <h2 class="font-serif text-3xl font-bold text-coffee-900">แดชบอร์ดสรุปยอดขาย</h2>
+                        <p class="text-coffee-600 mt-1">ข้อมูลแบบ Real-time ประจำวันนี้</p>
+                    </div>
+                    <div class="mt-4 md:mt-0 text-sm text-coffee-600 bg-white px-4 py-2 rounded-lg border border-coffee-200 shadow-sm">
+                        <i class="ph ph-calendar-blank mr-1"></i> อัปเดตล่าสุด: <span id="current-date" class="font-medium"></span>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-coffee-200/40 relative overflow-hidden">
+                        <div class="absolute -right-6 -top-6 text-sage-100">
+                            <i class="ph ph-coins text-9xl"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <p class="text-coffee-600 font-medium mb-1">รายได้วันนี้</p>
+                            <h3 id="dash-revenue" class="text-4xl font-bold text-coffee-900 mb-2">4,250 ฿</h3>
+                            <p class="text-sm text-sage-600 font-medium flex items-center gap-1">
+                                <i class="ph ph-trend-up"></i> +12% จากเมื่อวาน
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-coffee-200/40 relative overflow-hidden">
+                        <div class="absolute -right-6 -top-6 text-cream-100">
+                            <i class="ph ph-receipt text-9xl"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <p class="text-coffee-600 font-medium mb-1">จำนวนออเดอร์</p>
+                            <h3 id="dash-orders" class="text-4xl font-bold text-coffee-900 mb-2">38</h3>
+                            <p class="text-sm text-sage-600 font-medium flex items-center gap-1">
+                                <i class="ph ph-trend-up"></i> +5 ออเดอร์
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-coffee-900 rounded-3xl p-6 shadow-md relative overflow-hidden text-white">
+                        <div class="absolute -right-6 -top-6 text-coffee-800">
+                            <i class="ph ph-star text-9xl"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <p class="text-coffee-200 font-medium mb-1">สินค้าขายดีสุด</p>
+                            <h3 class="text-3xl font-serif font-bold text-cream-50 mb-2 mt-1">Vibe Signature Latte</h3>
+                            <p class="text-sm text-sage-500 font-medium flex items-center gap-1">
+                                <i class="ph ph-fire"></i> ขายแล้ว 18 แก้ว
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Chart Section -->
+                    <div class="lg:col-span-2 bg-white rounded-3xl p-6 shadow-sm border border-coffee-200/40">
+                        <h3 class="font-bold text-lg text-coffee-900 mb-6 flex items-center gap-2">
+                            <i class="ph ph-chart-line-up text-sage-600 text-xl"></i> ยอดขาย 7 วันล่าสุด
+                        </h3>
+                        <div class="relative h-72 w-full">
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Best Sellers Table -->
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-coffee-200/40">
+                        <h3 class="font-bold text-lg text-coffee-900 mb-6 flex items-center gap-2">
+                            <i class="ph ph-ranking text-coffee-600 text-xl"></i> 5 อันดับขายดี
+                        </h3>
+                        <div class="space-y-4" id="best-sellers-list">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Application Logic -->
+    <script>
+        // --- 1. DATA & STATE ---
+        
+        const menuItems = [
+            { id: 1, name: "Vibe Signature Latte", desc: "ลาเต้สูตรพิเศษ หอมกลิ่นคั่วอ่อนๆ ท็อปด้วยโฟมนมนุ่มละมุน", price: 120, category: "coffee", img: "https://placehold.co/400x300/F5F0E6/4A3320?text=Signature+Latte" },
+            { id: 2, name: "Matcha Earth", desc: "มัทฉะออร์แกนิกนำเข้าจากญี่ปุ่น เข้มข้น หวานน้อย", price: 110, category: "tea", img: "https://placehold.co/400x300/E9EDDF/4A533E?text=Matcha+Earth" },
+            { id: 3, name: "Classic Americano", desc: "อเมริกาโน่คั่วกลาง หอมกลิ่นดาร์กช็อกโกแลตและเบอร์รี่", price: 90, category: "coffee", img: "https://placehold.co/400x300/4E342E/FDFBF7?text=Americano" },
+            { id: 4, name: "Caramel Macchiato", desc: "กาแฟนมผสมคาราเมลโฮมเมด หอมหวานลงตัว", price: 130, category: "coffee", img: "https://placehold.co/400x300/D7CCC8/4E342E?text=Macchiato" },
+            { id: 5, name: "Butter Croissant", desc: "ครัวซองต์เนยฝรั่งเศส อบสดใหม่ทุกเช้า กรอบนอกนุ่มใน", price: 85, category: "bakery", img: "https://placehold.co/400x300/FDFBF7/8D6E63?text=Croissant" },
+            { id: 6, name: "Forest Berry Tea", desc: "ชาผลไม้รวมตระกูลเบอร์รี่ สดชื่น ดับกระหาย", price: 95, category: "tea", img: "https://placehold.co/400x300/8D6E63/FDFBF7?text=Berry+Tea" }
+        ];
+
+        let cart = [];
+        
+        // Mock Dashboard State
+        let dashboardData = {
+            todayRevenue: 4250,
+            todayOrders: 38,
+            salesHistory: [2100, 2800, 3200, 2900, 3500, 4100, 4250],
+            bestSellers: [
+                { name: "Vibe Signature Latte", qty: 18 },
+                { name: "Matcha Earth", qty: 14 },
+                { name: "Butter Croissant", qty: 12 },
+                { name: "Classic Americano", qty: 9 },
+                { name: "Caramel Macchiato", qty: 7 }
+            ]
+        };
+
+        let chartInstance = null;
+
+        // --- 2. NAVIGATION LOGIC ---
+        
+        function switchTab(tabName) {
+            // Hide all views
+            document.querySelectorAll('.view-section').forEach(el => {
+                el.classList.add('hidden-view');
+                el.classList.remove('fade-in');
+            });
+            
+            // Show selected view
+            const activeView = document.getElementById(`view-${tabName}`);
+            activeView.classList.remove('hidden-view');
+            // Trigger reflow for animation
+            void activeView.offsetWidth;
+            activeView.classList.add('fade-in');
+
+            // Update nav styling
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-sage-600', 'border-sage-600');
+                btn.classList.add('text-coffee-600', 'border-transparent');
+            });
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            if(activeBtn) {
+                activeBtn.classList.remove('text-coffee-600', 'border-transparent');
+                activeBtn.classList.add('text-sage-600', 'border-sage-600');
+            }
+
+            // Specific View Initializations
+            if(tabName === 'dashboard') {
+                renderDashboard();
+            }
+            window.scrollTo(0, 0);
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Set current date
+        const dateOptions = { year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('th-TH', dateOptions);
+
+        // --- 3. ORDER PAGE LOGIC ---
+
+        function renderMenu() {
+            const grid = document.getElementById('menu-grid');
+            grid.innerHTML = '';
+
+            menuItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl overflow-hidden shadow-sm border border-cream-100 hover:shadow-md transition-all flex flex-col h-full";
+                card.innerHTML = `
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-coffee-900 font-bold shadow-sm">
+                            ${item.price} ฿
+                        </div>
+                    </div>
+                    <div class="p-5 flex-grow flex flex-col">
+                        <h3 class="font-serif font-bold text-xl text-coffee-900 mb-2">${item.name}</h3>
+                        <p class="text-coffee-600 text-sm flex-grow mb-4 leading-relaxed">${item.desc}</p>
+                        <button onclick="addToCart(${item.id})" class="w-full bg-cream-100 hover:bg-sage-600 hover:text-white text-coffee-800 font-medium py-2.5 rounded-xl transition-colors flex items-center justify-center gap-2">
+                            <i class="ph ph-plus-circle text-lg"></i> เพิ่มลงตะกร้า
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function addToCart(itemId) {
+            const item = menuItems.find(i => i.id === itemId);
+            const existing = cart.find(i => i.id === itemId);
+            
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...item, qty: 1 });
+            }
+            updateCartUI();
+        }
+
+        function updateItemQty(itemId, change) {
+            const index = cart.findIndex(i => i.id === itemId);
+            if (index !== -1) {
+                cart[index].qty += change;
+                if (cart[index].qty <= 0) {
+                    cart.splice(index, 1);
+                }
+                updateCartUI();
+            }
+        }
+
+        function updateCartUI() {
+            const cartContainer = document.getElementById('cart-items');
+            const emptyMsg = document.getElementById('empty-cart-msg');
+            const checkoutBtn = document.getElementById('checkout-btn');
+            
+            // Clear existing
+            cartContainer.innerHTML = '';
+            
+            if (cart.length === 0) {
+                cartContainer.appendChild(emptyMsg);
+                emptyMsg.style.display = 'flex';
+                checkoutBtn.disabled = true;
+                checkoutBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                checkoutBtn.classList.remove('hover:bg-coffee-900');
+            } else {
+                emptyMsg.style.display = 'none';
+                checkoutBtn.disabled = false;
+                checkoutBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                checkoutBtn.classList.add('hover:bg-coffee-900');
+
+                cart.forEach(item => {
+                    const el = document.createElement('div');
+                    el.className = "flex justify-between items-center bg-cream-50 p-3 rounded-xl border border-cream-100";
+                    el.innerHTML = `
+                        <div class="flex-1">
+                            <h4 class="font-bold text-coffee-900 text-sm truncate">${item.name}</h4>
+                            <div class="text-coffee-600 text-sm">${item.price} ฿</div>
+                        </div>
+                        <div class="flex items-center gap-3 bg-white border border-coffee-200 rounded-lg px-2 py-1 shadow-sm">
+                            <button onclick="updateItemQty(${item.id}, -1)" class="text-coffee-400 hover:text-coffee-800 focus:outline-none"><i class="ph ph-minus"></i></button>
+                            <span class="font-bold text-coffee-900 text-sm w-4 text-center">${item.qty}</span>
+                            <button onclick="updateItemQty(${item.id}, 1)" class="text-coffee-400 hover:text-sage-600 focus:outline-none"><i class="ph ph-plus"></i></button>
+                        </div>
+                    `;
+                    cartContainer.appendChild(el);
+                });
+            }
+
+            // Calculations
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const tax = subtotal * 0.07;
+            const total = subtotal + tax;
+
+            document.getElementById('cart-subtotal').textContent = `${subtotal.toLocaleString('th-TH')} ฿`;
+            document.getElementById('cart-tax').textContent = `${tax.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2})} ฿`;
+            document.getElementById('cart-total').textContent = `${total.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2})} ฿`;
+            
+            // Total Items Count
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cart-count-badge').textContent = totalItems;
+        }
+
+        // Modal Functions
+        function showModal(title, message, iconClass, iconColor) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            
+            const iconEl = document.getElementById('modal-icon');
+            iconEl.className = `ph ${iconClass} text-4xl ${iconColor}`;
+            iconEl.parentElement.className = `mx-auto flex items-center justify-center h-16 w-16 rounded-full mb-4 ${iconColor.replace('text-', 'bg-').replace('600', '100').replace('500','100')}`; // simple dynamic bg
+
+            const modal = document.getElementById('custom-modal');
+            const content = document.getElementById('modal-content');
+            
+            modal.classList.remove('hidden');
+            // Small delay to allow display:block to apply before scaling
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            const content = document.getElementById('modal-content');
+            
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function checkout() {
+            if(cart.length === 0) return;
+            
+            // Calculate total for logic
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const total = subtotal + (subtotal * 0.07);
+
+            // Update Mock Dashboard Data
+            dashboardData.todayOrders += 1;
+            dashboardData.todayRevenue += total;
+            
+            // Update latest point in chart data
+            const lastIndex = dashboardData.salesHistory.length - 1;
+            dashboardData.salesHistory[lastIndex] = dashboardData.todayRevenue;
+
+            // Clear cart
+            cart = [];
+            updateCartUI();
+            
+            // Show success
+            showModal('สั่งซื้อสำเร็จ!', 'ออเดอร์ของคุณถูกส่งไปยังบาร์ิสต้าแล้ว กรุณารอสักครู่', 'ph-check-circle', 'text-sage-600');
+        }
+
+        // --- 4. DASHBOARD LOGIC ---
+
+        function renderDashboard() {
+            // Update Numbers
+            document.getElementById('dash-revenue').textContent = `${Math.round(dashboardData.todayRevenue).toLocaleString('th-TH')} ฿`;
+            document.getElementById('dash-orders').textContent = dashboardData.todayOrders;
+
+            // Render Best Sellers List
+            const listContainer = document.getElementById('best-sellers-list');
+            listContainer.innerHTML = '';
+            
+            dashboardData.bestSellers.forEach((item, index) => {
+                const colors = ['bg-coffee-800', 'bg-coffee-600', 'bg-coffee-400', 'bg-sage-500', 'bg-sage-600'];
+                const badgeColor = colors[index] || 'bg-coffee-200 text-coffee-800';
+                const textClass = index < 3 ? 'text-white' : 'text-white';
+                
+                const el = document.createElement('div');
+                el.className = "flex items-center justify-between p-3 hover:bg-cream-50 rounded-xl transition-colors border border-transparent hover:border-cream-100";
+                el.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="w-8 h-8 rounded-full ${badgeColor} ${textClass} flex items-center justify-center font-bold text-sm shadow-sm">
+                            ${index + 1}
+                        </div>
+                        <span class="font-bold text-coffee-900">${item.name}</span>
+                    </div>
+                    <div class="text-sage-600 font-medium text-sm bg-sage-100 px-3 py-1 rounded-full">
+                        ${item.qty} แก้ว
+                    </div>
+                `;
+                listContainer.appendChild(el);
+            });
+
+            // Render Chart.js
+            initChart();
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            
+            // Destroy previous instance to prevent overlapping if re-rendered
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            // Create gradient
+            let gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(138, 154, 91, 0.5)'); // Sage green with opacity
+            gradient.addColorStop(1, 'rgba(138, 154, 91, 0.0)');
+
+            // Get last 7 days names
+            const days = [];
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                days.push(d.toLocaleDateString('th-TH', { weekday: 'short' }));
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: days,
+                    datasets: [{
+                        label: 'ยอดขาย (บาท)',
+                        data: dashboardData.salesHistory,
+                        borderColor: '#6B705C', // Sage-600
+                        backgroundColor: gradient,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#FDFBF7',
+                        pointBorderColor: '#6B705C',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        fill: true,
+                        tension: 0.4 // Curvy lines
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#3E2723',
+                            titleFont: { family: 'Kanit', size: 14 },
+                            bodyFont: { family: 'Kanit', size: 14 },
+                            padding: 12,
+                            cornerRadius: 8,
+                            displayColors: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y.toLocaleString('th-TH') + ' ฿';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#F5F0E6', drawBorder: false },
+                            ticks: { font: { family: 'Kanit' }, color: '#8D6E63' }
+                        },
+                        x: {
+                            grid: { display: false, drawBorder: false },
+                            ticks: { font: { family: 'Kanit' }, color: '#8D6E63' }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index',
+                    },
+                }
+            });
+        }
+
+        // --- 5. INITIALIZATION ---
+        
+        window.onload = () => {
+            // Highlight default nav
+            document.getElementById('tab-landing').classList.add('text-sage-600', 'border-sage-600');
+            document.getElementById('tab-landing').classList.remove('text-coffee-600', 'border-transparent');
+            
+            // Render Menu Data
+            renderMenu();
+            
+            // Add mobile menu toggle listener to clicking anywhere else
+            document.addEventListener('click', function(event) {
+                const menu = document.getElementById('mobile-menu');
+                const btn = document.getElementById('mobile-menu-btn');
+                if (!menu.contains(event.target) && !btn.contains(event.target)) {
+                    menu.classList.add('hidden');
+                }
+            });
+        };
+
+    </script>
+</body>
+</html>
